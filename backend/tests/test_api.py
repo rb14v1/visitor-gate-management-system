@@ -1,8 +1,12 @@
 import os
+import secrets
 import pytest
 from fastapi.testclient import TestClient
 
 os.environ["MONGODB_DB"] = "visitor_gate_test_db"
+os.environ.setdefault("JWT_SECRET", secrets.token_urlsafe(32))
+ADMIN_PASSWORD = os.environ.setdefault("SEED_ADMIN_PASSWORD", secrets.token_urlsafe(16))
+GUARD_PASSWORD = os.environ.setdefault("SEED_GUARD_PASSWORD", secrets.token_urlsafe(16))
 
 from app.config import settings
 settings.mongodb_db = "visitor_gate_test_db"
@@ -35,7 +39,7 @@ def test_health_and_seeded_dashboard(client: TestClient):
     assert res.status_code == 200
     assert res.json()["status"] == "ok"
 
-    token = login_token(client, "admin@gateflow.io", "Admin@123")
+    token = login_token(client, "admin@gateflow.io", ADMIN_PASSWORD)
     summary = client.get("/api/dashboard/summary", headers={"Authorization": f"Bearer {token}"})
     assert summary.status_code == 200
     data = summary.json()
@@ -74,7 +78,7 @@ def test_kiosk_register_approve_checkin_checkout_flow(client: TestClient):
     pass_id = created_pass["id"]
     pass_code = created_pass["pass_code"]
 
-    guard_token = login_token(client, "guard@gateflow.io", "Guard@123")
+    guard_token = login_token(client, "guard@gateflow.io", GUARD_PASSWORD)
     headers = {"Authorization": f"Bearer {guard_token}"}
 
     lookup = client.get(f"/api/passes/lookup?q={pass_code}", headers=headers)
@@ -104,7 +108,7 @@ def test_kiosk_register_approve_checkin_checkout_flow(client: TestClient):
 
 
 def test_watchlist_blocks_blacklisted_visitor(client: TestClient):
-    guard_token = login_token(client, "guard@gateflow.io", "Guard@123")
+    guard_token = login_token(client, "guard@gateflow.io", GUARD_PASSWORD)
     headers = {"Authorization": f"Bearer {guard_token}"}
     hosts = client.get("/api/hosts", headers=headers).json()
 
