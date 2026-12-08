@@ -1,8 +1,20 @@
+import logging
+import secrets
 from datetime import timedelta
 from pymongo.database import Database
 
 from app.auth import hash_password
+from app.config import settings
 from app.database import ensure_indexes, utcnow
+
+logger = logging.getLogger(__name__)
+
+
+def _seed_password(value: str | None, env_name: str) -> str:
+    if value:
+        return value
+    logger.warning("%s is not set; seeding account with a random password.", env_name)
+    return secrets.token_urlsafe(24)
 
 
 def seed_database(db: Database) -> None:
@@ -11,12 +23,16 @@ def seed_database(db: Database) -> None:
     if db.users.count_documents({}) > 0:
         return
 
+    admin_password = _seed_password(settings.seed_admin_password, "SEED_ADMIN_PASSWORD")
+    guard_password = _seed_password(settings.seed_guard_password, "SEED_GUARD_PASSWORD")
+    host_password = _seed_password(settings.seed_host_password, "SEED_HOST_PASSWORD")
+
     now = utcnow()
     users = [
         {
             "name": "Elena Vance",
             "email": "admin@gateflow.io",
-            "password_hash": hash_password("Admin@123"),
+            "password_hash": hash_password(admin_password),
             "role": "admin",
             "department": "Facility Operations",
             "phone": "+15550101001",
@@ -26,7 +42,7 @@ def seed_database(db: Database) -> None:
         {
             "name": "Marcus Cole",
             "email": "guard@gateflow.io",
-            "password_hash": hash_password("Guard@123"),
+            "password_hash": hash_password(guard_password),
             "role": "security",
             "department": "Gate Security",
             "phone": "+15550101002",
@@ -36,7 +52,7 @@ def seed_database(db: Database) -> None:
         {
             "name": "Priya Nair",
             "email": "priya@gateflow.io",
-            "password_hash": hash_password("Host@123"),
+            "password_hash": hash_password(host_password),
             "role": "host",
             "department": "Engineering",
             "phone": "+15550101003",
@@ -46,7 +62,7 @@ def seed_database(db: Database) -> None:
         {
             "name": "Daniel Brooks",
             "email": "daniel@gateflow.io",
-            "password_hash": hash_password("Host@123"),
+            "password_hash": hash_password(host_password),
             "role": "host",
             "department": "Procurement",
             "phone": "+15550101004",
@@ -56,7 +72,7 @@ def seed_database(db: Database) -> None:
         {
             "name": "Sofia Alvarez",
             "email": "sofia@gateflow.io",
-            "password_hash": hash_password("Host@123"),
+            "password_hash": hash_password(host_password),
             "role": "host",
             "department": "People & Talent",
             "phone": "+15550101005",
@@ -151,7 +167,7 @@ def seed_database(db: Database) -> None:
     passes = [
         {
             "pass_code": f"VG-{date_tag}-1001",
-            "qr_token": "tok-aarav-1001",
+            "qr_token": secrets.token_urlsafe(16),
             "visitor_id": str(v_aarav),
             "visitor_snapshot": {
                 "full_name": "Aarav Mehta",
@@ -186,7 +202,7 @@ def seed_database(db: Database) -> None:
         },
         {
             "pass_code": f"VG-{date_tag}-1002",
-            "qr_token": "tok-claire-1002",
+            "qr_token": secrets.token_urlsafe(16),
             "visitor_id": str(v_claire),
             "visitor_snapshot": {
                 "full_name": "Claire Bennett",
@@ -221,7 +237,7 @@ def seed_database(db: Database) -> None:
         },
         {
             "pass_code": f"VG-{date_tag}-1003",
-            "qr_token": "tok-liam-1003",
+            "qr_token": secrets.token_urlsafe(16),
             "visitor_id": str(v_liam),
             "visitor_snapshot": {
                 "full_name": "Liam O'Connor",
@@ -256,7 +272,7 @@ def seed_database(db: Database) -> None:
         },
         {
             "pass_code": f"VG-{date_tag}-1004",
-            "qr_token": "tok-rohan-1004",
+            "qr_token": secrets.token_urlsafe(16),
             "visitor_id": str(v_rohan),
             "visitor_snapshot": {
                 "full_name": "Rohan Kapoor",
@@ -291,7 +307,7 @@ def seed_database(db: Database) -> None:
         },
         {
             "pass_code": f"VG-{date_tag}-1005",
-            "qr_token": "tok-rohan-1005",
+            "qr_token": secrets.token_urlsafe(16),
             "visitor_id": str(v_aarav),
             "visitor_snapshot": {
                 "full_name": "Aarav Mehta",
