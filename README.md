@@ -20,11 +20,13 @@ Full-stack Visitor Gate Management platform built with **Python (FastAPI)**, **R
 
 ## Demo Accounts
 
-| Role | Email | Password |
+| Role | Email | Password env var |
 | :--- | :--- | :--- |
-| Facility Admin | `admin@gateflow.io` | `Admin@123` |
-| Gate Security Guard | `guard@gateflow.io` | `Guard@123` |
-| Employee Host | `priya@gateflow.io` | `Host@123` |
+| Facility Admin | `admin@gateflow.io` | `SEED_ADMIN_PASSWORD` |
+| Gate Security Guard | `guard@gateflow.io` | `SEED_GUARD_PASSWORD` |
+| Employee Host | `priya@gateflow.io` | `SEED_HOST_PASSWORD` |
+
+Seed passwords are read from the environment (or `backend/.env`) when the database is first seeded; if unset, a random password is generated. `JWT_SECRET` is required and must be provided via the environment (sourced from Azure Key Vault `kv-visitorgateman12-6398` in deployed environments). Never commit real values — see `backend/.env.example` for the variable names.
 
 ## Running Locally
 
